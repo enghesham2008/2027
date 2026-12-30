@@ -1,0 +1,363 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>رحلة غزولتي للقمر</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: linear-gradient(#0b1024, #21113c);
+            color: white;
+            font-family: Tahoma, Arial, sans-serif;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        #stars {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background-image: radial-gradient(1px 1px at 20px 30px, #fff, transparent), radial-gradient(1px 1px at 90px 75px, #fff, transparent);
+            background-size: 110px 100px;
+            opacity: .65;
+            animation: drift 18s linear infinite;
+        }
+
+        @keyframes drift {
+            to {
+                background-position: 0 200px;
+            }
+        }
+
+        main {
+            position: relative;
+            text-align: center;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        h1 {
+            font-size: clamp(26px, 6vw, 48px);
+            margin: 12px 0;
+        }
+
+        p {
+            line-height: 1.8;
+        }
+
+        button, input {
+            font: inherit;
+            border: 0;
+            border-radius: 12px;
+            padding: 12px 20px;
+        }
+
+        button {
+            cursor: pointer;
+            background: #ffd36b;
+            color: #21152c;
+            font-weight: bold;
+            box-shadow: 0 0 18px #ffd36b44;
+        }
+
+        input {
+            background: #ffffff20;
+            color: white;
+            text-align: center;
+            border: 1px solid #ffffff55;
+            max-width: 90%;
+        }
+
+        #field {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .planet {
+            position: absolute;
+            font-size: clamp(32px, 8vw, 65px);
+            pointer-events: auto;
+            background: none;
+            box-shadow: none;
+            padding: 5px;
+            filter: drop-shadow(0 0 12px #ffcf7777);
+            animation: float 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes float {
+            to {
+                transform: translateY(-12px);
+            }
+        }
+
+        #message {
+            position: absolute;
+            bottom: 5%;
+            width: min(90%, 500px);
+            padding: 15px;
+            border: 1px solid #d4ad6d;
+            border-radius: 15px;
+            background: #14112d;
+            line-height: 1.7;
+        }
+
+        #final {
+            width: min(100%, 560px);
+        }
+
+        #choices {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            align-items: center;
+            margin-top: 25px;
+        }
+
+        #no {
+            background: #ffffff20;
+            color: white;
+            position: relative;
+            z-index: 4;
+            transition: left .12s, top .12s;
+        }
+
+        #hint {
+            min-height: 60px;
+            color: #ffd36b;
+            font-weight: bold;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .heart {
+            font-size: 70px;
+            animation: pulse 1s infinite alternate;
+        }
+
+        @keyframes pulse {
+            to {
+                transform: scale(1.15);
+            }
+        }
+
+        #progress {
+            position: absolute;
+            top: 20px;
+            left: 0;
+            right: 0;
+            color: #ffd36b;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="stars"></div>
+
+    <main>
+
+        <!-- الصفحة الأولى -->
+        <section id="start">
+            <div class="heart">🌙</div>
+            <h1>رحلة للقمر</h1>
+            <p>يا غزولتي، عندي ليكي رحلة صغيرة لآخر السنة ❤️</p>
+            <p>اكتبي الباسورد عشان نبدأ</p>
+
+            <input id="pass" placeholder="الباسورد" type="password">
+
+            <button onclick="begin()">ابدئي الرحلة</button>
+
+            <p id="err"></p>
+
+            <small>تلميح: السنه بتاعتنا (2027)</small>
+        </section>
+
+        <div id="field" class="hidden"></div>
+
+        <div id="progress" class="hidden"></div>
+
+        <div id="message" class="hidden"></div>
+
+        <!-- السؤال الأخير -->
+        <section id="final" class="hidden">
+            <div class="heart">💖🌙</div>
+
+            <h1>يا غزولتي</h1>
+
+            <p>اخر سؤال ليكي يابيبي...</p>
+
+            <h2>تقبلي تدخلي معايا السنة الجديدة 2027؟</h2>
+
+            <div id="choices">
+                <button onclick="yes()">طبعاً ❤️</button>
+                <button id="no">لا</button>
+            </div>
+
+            <p id="hint"></p>
+        </section>
+
+        <!-- بعد الموافقة -->
+        <section id="done" class="hidden">
+            <div class="heart">💞</div>
+
+            <h1>سنة جديده معاكي غير يا غزووولتيي!</h1>
+
+            <p>
+                كل سنة وإنتي معايا وبتاعتي،
+
+                ويا رب 2027 تكون مليانه بفرحه وضحك ونشوف بعض بقااا ❤️
+
+                يلا مستنيكي تكلميني ونحب في بعض 😁❤️
+            </p>
+
+            <button onclick="location.reload()">نرجع للرحلة</button>
+        </section>
+
+    </main>
+
+    <script>
+        const planets = ['🪐', '🌍', '🔴', '🌟', '🌕', '🌙'];
+
+        const lines = [
+            'بحبك اكتر من نفسي يا غزولتي بجد',
+            'وجودك معايا اللي مخليني اكمل..',
+            'نفسي نبدأ سنة جديدة واحنا في حضن بعض',
+            'كل يوم معاكي بيفرحني اكتر من اليوم اللي قبله.',
+            'بحب احضنك جدااا',
+            'وصلنا للقمر.. وباقي سؤال واحد ❤️'
+        ];
+
+        let step = 0;
+        let tries = 0;
+
+        const el = id => document.getElementById(id);
+
+        function begin() {
+            if (el('pass').value.trim().toLowerCase() !== '2027') {
+                el('err').textContent = 'جربي تاني يا غزولتي ❤️';
+                return;
+            }
+
+            el('start').classList.add('hidden');
+            el('field').classList.remove('hidden');
+            el('message').classList.remove('hidden');
+            el('progress').classList.remove('hidden');
+
+            show();
+        }
+
+        el('pass').addEventListener('keydown', e => {
+            if (e.key === 'Enter') begin();
+        });
+
+        function show() {
+            el('field').innerHTML = '';
+
+            el('progress').textContent =
+                'اختاري الكوكب المضيء • ' +
+                (step + 1) + ' / ' + planets.length;
+
+            el('message').textContent = step
+                ? lines[step - 1]
+                : 'دوسي على الكوكب المنور عشان تكملي الرحلة ✨';
+
+            for (let i = 0; i < 6; i++) {
+                let b = document.createElement('button');
+
+                b.className = 'planet';
+                b.textContent = planets[i];
+
+                b.style.left = (12 + (i % 3) * 31) + '%';
+                b.style.top = (20 + Math.floor(i / 3) * 32) + '%';
+
+                b.style.opacity = i === step ? '1' : '.35';
+
+                if (i === step) {
+                    b.style.filter = 'drop-shadow(0 0 20px #ffd36b)';
+                }
+
+                b.onclick = () => {
+                    if (i !== step) {
+                        el('message').textContent =
+                            'اختاري الكوكب المنور الأول ✨';
+                        return;
+                    }
+
+                    step++;
+
+                    if (step === planets.length) {
+                        ['field', 'progress', 'message'].forEach(x =>
+                            el(x).classList.add('hidden')
+                        );
+
+                        el('final').classList.remove('hidden');
+                    } else {
+                        show();
+                    }
+                };
+
+                el('field').appendChild(b);
+            }
+        }
+
+        // الرسائل اللي بتظهر لما تقرب من زر لا
+
+        const phrases = [
+            'فكري تاني، الإجابة التانية أحسن!',
+            'مش هقبل إنك تدخليها من غيري!',
+            'قولي طبعاً وانجزي 😂❤️'
+        ];
+
+        // هروب زر لا
+
+        function dodge() {
+            let b = el('no');
+            let r = b.getBoundingClientRect();
+
+            el('hint').textContent = phrases[tries++ % phrases.length];
+
+            let x = Math.random() *
+                Math.max(0, innerWidth - r.width - 24) + 12;
+
+            let y = Math.random() *
+                Math.max(0, innerHeight - r.height - 100) + 60;
+
+            b.style.position = 'fixed';
+            b.style.left = x + 'px';
+            b.style.top = y + 'px';
+        }
+
+        el('no').addEventListener('pointerenter', dodge);
+
+        el('no').addEventListener('pointerdown', e => {
+            e.preventDefault();
+            dodge();
+        });
+
+        el('no').addEventListener('click', dodge);
+
+        // عند الضغط على طبعاً
+
+        function yes() {
+            el('final').classList.add('hidden');
+            el('done').classList.remove('hidden');
+        }
+    </script>
+
+</body>
+</html>
